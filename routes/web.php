@@ -1,0 +1,40 @@
+<?php
+
+use App\Livewire\Settings\Appearance;
+use App\Livewire\Settings\Password;
+use App\Livewire\Settings\Profile;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AllergeenController;
+
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
+
+Route::get('/Allergeen',[App\Http\Controllers\AllergeenController::class, 'index'])->name('Allergeen.index');
+
+Route::get('/Allergeen/create',[App\Http\Controllers\AllergeenController::class, 'create'])->name('Allergeen.create');
+
+Route::post('/Allergeen',[App\Http\Controllers\AllergeenController::class, 'store'])->name('Allergeen.store');
+
+Route::delete('/Allergeen/{id}', [AllergeenController::class, 'destroy'])->name('Allergeen.destroy');
+
+Route::get('/Allergeen/edit/{id}', [AllergeenController::class, 'edit'])->name('Allergeen.edit');
+Route::put('/Allergeen/update/{id}', [AllergeenController::class, 'update'])->name('Allergeen.update');
+
+
+
+
+Route::view('dashboard', 'dashboard')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::middleware(['auth'])->group(function () {
+    Route::redirect('settings', 'settings/profile');
+
+    Route::get('settings/profile', Profile::class)->name('settings.profile');
+    Route::get('settings/password', Password::class)->name('settings.password');
+    Route::get('settings/appearance', Appearance::class)->name('settings.appearance');
+    
+});
+
+require __DIR__.'/auth.php';
