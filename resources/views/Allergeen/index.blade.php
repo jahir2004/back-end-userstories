@@ -26,12 +26,14 @@
 
         <a href="{{ route('Allergeen.create') }}" class="btn btn-primary mb-3">Nieuw allergeen</a>
 
-    <table>
-        <thead class="table">
+    <table class="table table-striped table-hover">
+        <thead>
             <tr>
                 <th>ID</th>
                 <th>Naam</th>
                 <th>Omschrijving</th>
+                <th>Verwijder</th>
+                <th>Wijzig</th>
                 
             </tr>
         </thead>

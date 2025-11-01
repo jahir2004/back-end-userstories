@@ -46,10 +46,9 @@ class Allergeenmodel extends Model
 
     public function sp_DeleteAllergenen($id)
     {
-        $result = DB::statement('CALL SP_DeleteAllergenen(?)', 
-        [$id
-    ]);
-    return $result; // retourneer true als de operatie succesvol was, anders false
+        $result = DB::selectOne('CALL SP_DeleteAllergenen(?)', [$id]);
+
+        return $result->affected_rows;
     }
 
     public function sp_GetAllergenenBYID($id)

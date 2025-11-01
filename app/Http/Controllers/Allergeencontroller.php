@@ -73,6 +73,7 @@ class Allergeencontroller extends Controller
     public function edit($id)
     {
         $allergeen = $this->allergeenmodel->sp_GetAllergenenBYID($id);
+        //dd($allergeen);
         return view('Allergeen.edit', 
         [
             'title' => 'Wijzig allergeen',
@@ -98,10 +99,11 @@ class Allergeencontroller extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Allergeenmodel $allergeenmodel)
+    public function destroy($id)
     {
-        $result = $this->allergeenmodel->sp_DeleteAllergenen($allergeenmodel->ID);
-        if ($result) {
+        $result = $this->allergeenmodel->sp_DeleteAllergenen($id);
+
+        if ($result > 0) {
             return redirect()->route('Allergeen.index')
                 ->with('success', 'Allergeen succesvol verwijderd!');
         } else {

@@ -24,6 +24,7 @@ Route::put('/Allergeen/update/{id}', [AllergeenController::class, 'update'])->na
 
 
 
+
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
