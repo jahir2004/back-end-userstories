@@ -5,6 +5,8 @@ use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AllergeenController;
+use App\Http\Controllers\MagazijnController;
+use App\Http\Controllers\ProductAllergeenController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,7 +23,16 @@ Route::delete('/Allergeen/{id}', [AllergeenController::class, 'destroy'])->name(
 Route::get('/Allergeen/edit/{id}', [AllergeenController::class, 'edit'])->name('Allergeen.edit');
 Route::put('/Allergeen/update/{id}', [AllergeenController::class, 'update'])->name('Allergeen.update');
 
-
+Route::prefix('magazijn')->name('magazijn.')->group(function () {
+    // Overzicht magazijn
+    Route::get('/', [MagazijnController::class, 'index'])->name('index');
+    
+    // User Story 1: Leveringsinformatie
+    Route::get('/leveringinfo/{productId}', [MagazijnController::class, 'leveringinfo'])->name('leveringinfo');
+    
+    // User Story 2: Allergenen per product
+    Route::get('/allergenen/{productId}', [ProductAllergeenController::class, 'show'])->name('allergenen');
+});
 
 
 
