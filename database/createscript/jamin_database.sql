@@ -11,6 +11,41 @@ CREATE DATABASE IF NOT EXISTS jamin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 USE jamin;
 
 -- =====================================================
+-- TABLE: sessions (Laravel requirement)
+-- =====================================================
+CREATE TABLE sessions (
+    id varchar(255) NOT NULL,
+    user_id bigint unsigned NULL,
+    ip_address varchar(45) NULL,
+    user_agent text NULL,
+    payload longtext NOT NULL,
+    last_activity int NOT NULL,
+    PRIMARY KEY (id),
+    KEY sessions_user_id_index (user_id),
+    KEY sessions_last_activity_index (last_activity)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================
+-- TABLE: cache (Laravel requirement)
+-- =====================================================
+CREATE TABLE cache (
+    key varchar(255) NOT NULL,
+    value mediumtext NOT NULL,
+    expiration int NOT NULL,
+    PRIMARY KEY (key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================
+-- TABLE: cache_locks (Laravel requirement)
+-- =====================================================
+CREATE TABLE cache_locks (
+    key varchar(255) NOT NULL,
+    owner varchar(255) NOT NULL,
+    expiration int NOT NULL,
+    PRIMARY KEY (key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================
 -- TABLE: Leverancier
 -- =====================================================
 CREATE TABLE IF NOT EXISTS Leverancier (
