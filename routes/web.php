@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AllergeenController;
 use App\Http\Controllers\MagazijnController;
 use App\Http\Controllers\ProductAllergeenController;
+use App\Http\Controllers\LeverancierController;
+use App\Http\Controllers\ProductDeliveryController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -34,7 +36,17 @@ Route::prefix('magazijn')->name('magazijn.')->group(function () {
     Route::get('/allergenen/{productId}', [ProductAllergeenController::class, 'show'])->name('allergenen');
 });
 
+// USER STORY 1: Overzicht Leveranciers
+Route::prefix('leverancier')->name('leverancier.')->group(function () {
+    Route::get('/', [LeverancierController::class, 'index'])->name('index');
+    Route::get('/{leverancierId}/producten', [LeverancierController::class, 'showProducts'])->name('products');
+});
 
+// USER STORY 2: Toevoegen Zendingen
+Route::prefix('delivery')->name('delivery.')->group(function () {
+    Route::get('/create/{leverancierId}/{productId}', [ProductDeliveryController::class, 'create'])->name('create');
+    Route::post('/store', [ProductDeliveryController::class, 'store'])->name('store');
+});
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
