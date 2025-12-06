@@ -396,3 +396,23 @@ BEGIN
 END //
 
 DELIMITER ;
+
+-- =====================================================
+-- ALLERGEEN STORED PROCEDURES (compatibility with Allergeen pages)
+-- =====================================================
+
+DELIMITER //
+
+DROP PROCEDURE IF EXISTS SP_GetAllAllergenen//
+
+CREATE PROCEDURE SP_GetAllAllergenen()
+BEGIN
+    SELECT
+        a.Id,
+        a.Naam,
+        a.Omschrijving
+    FROM Allergeen a
+    WHERE a.IsActief = 1;
+END //
+
+DELIMITER ;
