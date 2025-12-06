@@ -29,20 +29,20 @@ CREATE TABLE sessions (
 -- TABLE: cache (Laravel requirement)
 -- =====================================================
 CREATE TABLE cache (
-    key varchar(255) NOT NULL,
-    value mediumtext NOT NULL,
-    expiration int NOT NULL,
-    PRIMARY KEY (key)
+    `key` varchar(255) NOT NULL,
+    `value` mediumtext NOT NULL,
+    `expiration` int NOT NULL,
+    PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
 -- TABLE: cache_locks (Laravel requirement)
 -- =====================================================
 CREATE TABLE cache_locks (
-    key varchar(255) NOT NULL,
-    owner varchar(255) NOT NULL,
-    expiration int NOT NULL,
-    PRIMARY KEY (key)
+    `key` varchar(255) NOT NULL,
+    `owner` varchar(255) NOT NULL,
+    `expiration` int NOT NULL,
+    PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
@@ -361,6 +361,7 @@ CREATE PROCEDURE SP_GetProductForDelivery(
 )
 BEGIN
     SELECT 
+    
         p.Id,
         p.Naam,
         l.Naam AS LeverancierNaam,
