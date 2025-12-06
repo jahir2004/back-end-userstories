@@ -1,29 +1,35 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geleverde producten</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <div class="container mt-4">
+        <h2 class="mb-2">Geleverde producten</h2>
+        <div class="text-muted mb-3">
+            <p class="mb-1"><strong>Naam leverancier:</strong> {{ $leverancier['Naam'] }}</p>
+            <p class="mb-1"><strong>Contactpersoon:</strong> {{ $leverancier['ContactPersoon'] }}</p>
+            <p class="mb-1"><strong>Leveranciernummer:</strong> {{ $leverancier['LeverancierNummer'] }}</p>
+            <p class="mb-0"><strong>Mobiel:</strong> {{ $leverancier['Mobiel'] }}</p>
+        </div>
 
-@section('content')
-<div class="container mx-auto px-4 py-8">
-    <h2 class="text-2xl font-bold mb-2">Geleverde producten</h2>
-    <div class="text-gray-600 mb-6">
-        <p><strong>Naam leverancier:</strong> {{ $leverancier['Naam'] }}</p>
-        <p><strong>Contactpersoon:</strong> {{ $leverancier['ContactPersoon'] }}</p>
-        <p><strong>Leveranciernummer:</strong> {{ $leverancier['LeverancierNummer'] }}</p>
-        <p><strong>Mobiel:</strong> {{ $leverancier['Mobiel'] }}</p>
+        <div class="alert alert-danger mb-3">
+            Dit bedrijf heeft tot nu toe geen producten geleverd aan Jamin
+        </div>
+
+        <script>
+            setTimeout(function() {
+                window.location.href = "{{ route('leverancier.index') }}";
+            }, 3000);
+        </script>
+
+        <div class="mt-3">
+            <a href="{{ route('leverancier.index') }}" class="btn btn-primary">Terug</a>
+        </div>
     </div>
-
-    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-        Dit bedrijf heeft tot nu toe geen producten geleverd aan Jamin
-    </div>
-
-    <script>
-        setTimeout(function() {
-            window.location.href = "{{ route('leverancier.index') }}";
-        }, 3000);
-    </script>
-
-    <div class="mt-6">
-        <a href="{{ route('leverancier.index') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-            Terug
-        </a>
-    </div>
-</div>
-@endsection
+</body>
+</html>
