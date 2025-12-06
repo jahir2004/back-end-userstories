@@ -2,58 +2,80 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use PDO;
 
-class Product extends Model
+class Product
 {
-    protected $table = 'Product';
-    protected $primaryKey = 'Id';
-    public $timestamps = false;
+    protected $pdo;
 
-    protected $fillable = [
-        'Naam',
-        'Barcode',
-        'IsActief',
-        'Opmerking',
-        'DatumAangemaakt',
-        'DatumGewijzigd'
-    ];
-
-    // Relatie met Magazijn
-    public function magazijn()
+    public function __construct()
     {
-        return $this->hasOne(Magazijn::class, 'ProductId', 'Id');
+        $this->pdo = $this->getConnection();
     }
 
-    // Relatie met Leveranciers via tussentabel
-    public function leveranciers()
+    /**
+     * Get database connection using PDO
+     */
+    protected function getConnection()
     {
-        return $this->belongsToMany(
-            Leverancier::class,
-            'ProductPerLeverancier',
-            'ProductId',
-            'LeverancierId',
-            'Id',
-            'Id'
-        )->withPivot('DatumLevering', 'Aantal', 'DatumEerstVolgendeLevering');
-    }
+        $host = env('DB_HOST', '127.0.0.1');
+        $db = env('DB_DATABASE', 'jamin');
+        $user = env('DB_USERNAME', 'root');
+        $pass = env('DB_PASSWORD', '');
+        $charset = 'utf8mb4';
 
-    // Relatie met Allergenen via tussentabel
-    public function allergenen()
-    {
-        return $this->belongsToMany(
-            Allergeen::class,
-            'ProductPerAllergeen',
-            'ProductId',
-            'AllergeenId',
-            'Id',
-            'Id'
+        $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
+        
+        return new PDO(
+            $dsn,
+            $user,
+            $pass,
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]
         );
     }
 
-    // Relatie met ProductPerLeverancier
-    public function productLeveranciers()
+    /**
+     * Get product by ID
+     */
+    public function getById($id)
     {
-        return $this->hasMany(ProductPerLeverancier::class, 'ProductId', 'Id');
+        $query = 'SELECT * FROM Product WHERE Id = ?';
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute([$id]);
+        
+        return $stmt->fetch();
+    }
+
+    /**
+     * Check if product is active
+     * Used for USER STORY 2 - Scenario_02
+     */
+    public function isActive($productId)
+    {
+        $query = 'SELECT IsActief FROM Product WHERE Id = ?';
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute([$productId]);
+        
+        $result = $stmt->fetch();
+        return $result ? $result['IsActief'] == 1 : false;
+    }
+
+    /**
+     * Get product with allergies info
+     */
+    public function getWithAllergies($productId)
+    {
+        $query = 'SELECT p.*, a.Naam as AllergeenNaam 
+                  FROM Product p
+                  LEFT JOIN ProductPerAllergeen ppa ON p.Id = ppa.ProductId
+                  LEFT JOIN Allergeen a ON ppa.AllergeenId = a.Id
+                  WHERE p.Id = ? AND a.IsActief = 1';
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute([$productId]);
+        
+        return $stmt->fetchAll();
     }
 }
