@@ -3,8 +3,8 @@
 -- User Story 1 & 2 - Leveranciers en Zendingen
 -- =====================================================
 
--- Drop existing database if needed
--- DROP DATABASE IF EXISTS jamin;
+-- Drop existing database to start fresh
+DROP DATABASE IF EXISTS jamin;
 
 -- Create database
 CREATE DATABASE IF NOT EXISTS jamin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
