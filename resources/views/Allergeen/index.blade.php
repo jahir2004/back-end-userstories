@@ -38,13 +38,13 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($allergenen as $allergenen)
+            @forelse ($allergenen as $allergen)
                 <tr>
-                    <td>{{ $allergenen->ID }}</td>
-                    <td>{{ $allergenen->Naam }}</td>
-                    <td>{{ $allergenen->Omschrijving }}</td>
+                    <td>{{ $allergen->Id }}</td>
+                    <td>{{ $allergen->Naam }}</td>
+                    <td>{{ $allergen->Omschrijving }}</td>
                     <td>
-                        <form action="{{ route('Allergeen.destroy', $allergenen->ID) }}" method="POST"
+                        <form action="{{ route('Allergeen.destroy', $allergen->Id) }}" method="POST"
                               onsubmit="return confirm('Weet je zeker dat je dit allergeen wilt verwijderen?');">
                             @csrf
                             @method('DELETE')
@@ -52,11 +52,7 @@
                         </form>
                     </td>
                     <td>
-                        <form action="{{ route('Allergeen.edit', $allergenen->ID) }}" method="POST">
-                            @csrf
-                            @method('GET')
-                            <button type="submit" class="btn btn-warning">Wijzig</button>
-                        </form>
+                        <a href="{{ route('Allergeen.edit', $allergen->Id) }}" class="btn btn-warning">Wijzig</a>
                     </td>
                 </tr>
             @empty
