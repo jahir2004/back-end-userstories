@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use App\Models\ProductPerLeverancier;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class MagazijnController extends Controller
@@ -14,10 +14,22 @@ class MagazijnController extends Controller
      */
     public function index()
     {
-        $producten = Product::with('magazijn')
-            ->where('IsActief', 1)
-            ->orderBy('Barcode', 'ASC')
-            ->get();
+        // Use PDO/SQL instead of Eloquent relations
+        $pdo = DB::connection()->getPdo();
+        $sql = 'SELECT 
+                    p.Id,
+                    p.Naam,
+                    p.Barcode,
+                    m.VerpakkingsEenheid,
+                    m.AantalAanwezig
+                FROM Product p
+                LEFT JOIN Magazijn m ON m.ProductId = p.Id
+                WHERE p.IsActief = 1
+                ORDER BY p.Barcode ASC';
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+        $producten = collect($stmt->fetchAll());
 
         return view('magazijn.index', compact('producten'));
     }
@@ -28,50 +40,74 @@ class MagazijnController extends Controller
      */
     public function leveringinfo($productId)
     {
-        $product = Product::with('magazijn')->findOrFail($productId);
-        
-        // Check voorraad
-        $magazijn = $product->magazijn;
-        $geenVoorraad = false;
-        $eerstVolgendeLevering = null;
+        // Use PDO-only queries (no Eloquent)
+        $pdo = DB::connection()->getPdo();
 
-        // Scenario 2: Geen voorraad
-        if (!$magazijn || $magazijn->AantalAanwezig == 0) {
-            $geenVoorraad = true;
-            
-            $eerstVolgendeLeveringData = ProductPerLeverancier::where('ProductId', $productId)
-                ->whereNotNull('DatumEerstVolgendeLevering')
-                ->orderBy('DatumEerstVolgendeLevering', 'ASC')
-                ->first();
-            
-            if ($eerstVolgendeLeveringData) {
-                $eerstVolgendeLevering = $eerstVolgendeLeveringData->DatumEerstVolgendeLevering->format('d-m-Y');
-            }
+        // Fetch product + magazijn info
+        $stmt = $pdo->prepare('SELECT 
+                                    p.Id,
+                                    p.Naam,
+                                    p.Barcode,
+                                    m.AantalAanwezig
+                                FROM Product p
+                                LEFT JOIN Magazijn m ON m.ProductId = p.Id
+                                WHERE p.Id = ?');
+        $stmt->execute([$productId]);
+        $product = $stmt->fetch();
 
-            return view('magazijn.leveringinfo', compact(
-                'product',
-                'geenVoorraad',
-                'eerstVolgendeLevering'
-            ));
+        if (!$product) {
+            abort(404);
         }
 
-        // Scenario 1: Wel voorraad
-        $leveringData = ProductPerLeverancier::with('leverancier')
-            ->where('ProductId', $productId)
-            ->first();
+        $geenVoorraad = !isset($product['AantalAanwezig']) || (int)$product['AantalAanwezig'] === 0;
+        $eerstVolgendeLevering = null;
+        $leverancier = null;
+        $leveringen = collect();
 
-        $leverancier = $leveringData ? $leveringData->leverancier : null;
+        if ($geenVoorraad) {
+            // Earliest next delivery date
+            $stmt = $pdo->prepare('SELECT DatumEerstVolgendeLevering 
+                                   FROM ProductPerLeverancier 
+                                   WHERE ProductId = ? AND DatumEerstVolgendeLevering IS NOT NULL 
+                                   ORDER BY DatumEerstVolgendeLevering ASC 
+                                   LIMIT 1');
+            $stmt->execute([$productId]);
+            $row = $stmt->fetch();
+            if ($row && $row['DatumEerstVolgendeLevering']) {
+                $eerstVolgendeLevering = date('d-m-Y', strtotime($row['DatumEerstVolgendeLevering']));
+            }
 
-        $leveringen = ProductPerLeverancier::with('product')
-            ->where('ProductId', $productId)
-            ->orderBy('DatumLevering', 'ASC')
-            ->get();
+            return view('magazijn.leveringinfo', compact('product', 'geenVoorraad', 'eerstVolgendeLevering'));
+        }
 
-        return view('magazijn.leveringinfo', compact(
-            'product',
-            'geenVoorraad',
-            'leverancier',
-            'leveringen'
-        ));
+        // Latest supplier info for this product
+        $stmt = $pdo->prepare('SELECT 
+                                    l.Id,
+                                    l.Naam,
+                                    l.ContactPersoon,
+                                    l.LeverancierNummer,
+                                    l.Mobiel
+                                FROM ProductPerLeverancier ppl
+                                INNER JOIN Leverancier l ON l.Id = ppl.LeverancierId
+                                WHERE ppl.ProductId = ?
+                                ORDER BY ppl.DatumLevering DESC
+                                LIMIT 1');
+        $stmt->execute([$productId]);
+        $leverancier = $stmt->fetch();
+
+        // All deliveries for this product
+        $stmt = $pdo->prepare('SELECT 
+                                    p.Naam AS ProductNaam,
+                                    ppl.DatumLevering,
+                                    ppl.Aantal,
+                                    ppl.DatumEerstVolgendeLevering
+                                FROM ProductPerLeverancier ppl
+                                INNER JOIN Product p ON p.Id = ppl.ProductId
+                                WHERE ppl.ProductId = ?
+                                ORDER BY ppl.DatumLevering ASC');
+        $stmt->execute([$productId]);
+        $leveringen = collect($stmt->fetchAll());
+
+        return view('magazijn.leveringinfo', compact('product', 'geenVoorraad', 'leverancier', 'leveringen'));
     }
 }

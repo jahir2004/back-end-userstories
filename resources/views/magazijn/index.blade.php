@@ -25,30 +25,18 @@
                 <tbody>
                     @foreach($producten as $product)
                         <tr>
-                            <td>{{ $product->Barcode }}</td>
-                            <td>{{ $product->Naam }}</td>
+                            <td>{{ $product['Barcode'] }}</td>
+                            <td>{{ $product['Naam'] }}</td>
+                            <td>{{ $product['VerpakkingsEenheid'] ?? 'N/A' }}</td>
+                            <td>{{ $product['AantalAanwezig'] ?? 0 }}</td>
                             <td>
-                                @if($product->magazijn)
-                                    {{ $product->magazijn->VerpakkingsEenheid }}
-                                @else
-                                    N/A
-                                @endif
-                            </td>
-                            <td>
-                                @if($product->magazijn)
-                                    {{ $product->magazijn->AantalAanwezig }}
-                                @else
-                                    0
-                                @endif
-                            </td>
-                            <td>
-                                <a href="{{ route('magazijn.allergenen', $product->Id) }}" 
+                                <a href="{{ route('magazijn.allergenen', $product['Id']) }}" 
                                    class="btn btn-danger btn-sm">
                                     Allergenen
                                 </a>
                             </td>
                             <td>
-                                <a href="{{ route('magazijn.leveringinfo', $product->Id) }}" 
+                                <a href="{{ route('magazijn.leveringinfo', $product['Id']) }}" 
                                    class="btn btn-warning btn-sm">
                                     Leveringen
                                 </a>

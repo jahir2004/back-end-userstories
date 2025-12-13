@@ -44,13 +44,13 @@
                     <tbody>
                         @foreach($producten as $product)
                             <tr>
-                                <td>{{ $product['ProductNaam'] }}</td>
-                                <td class="fw-semibold">{{ $product['AantalInMagazijn'] ?? 'N/A' }}</td>
-                                <td>{{ $product['VerpakkingsEenheid'] }} kg</td>
-                                <td>{{ \Carbon\Carbon::parse($product['LaasteLevering'])->format('d-m-Y') }}</td>
-                                <td>{{ $product['DatumEerstVolgendeLevering'] ? \Carbon\Carbon::parse($product['DatumEerstVolgendeLevering'])->format('d-m-Y') : 'N/A' }}</td>
+                                <td>{{ $product->ProductNaam }}</td>
+                                <td class="fw-semibold">{{ $product->AantalInMagazijn ?? 'N/A' }}</td>
+                                <td>{{ $product->VerpakkingsEenheid }} kg</td>
+                                <td>{{ \Carbon\Carbon::parse($product->LaasteLevering)->format('d-m-Y') }}</td>
+                                <td>{{ $product->DatumEerstVolgendeLevering ? \Carbon\Carbon::parse($product->DatumEerstVolgendeLevering)->format('d-m-Y') : 'N/A' }}</td>
                                 <td class="text-center">
-                                    <a href="{{ route('delivery.create', ['leverancierId' => $leverancier['Id'], 'productId' => $product['ProductId']]) }}" class="btn btn-success btn-sm" title="Nieuwe levering">Nieuwe levering</a>
+                                    <a href="{{ route('delivery.create', ['leverancierId' => $leverancier['Id'], 'productId' => $product->ProductId]) }}" class="btn btn-success btn-sm" title="Nieuwe levering">Nieuwe levering</a>
                                 </td>
                             </tr>
                         @endforeach

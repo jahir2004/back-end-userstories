@@ -29,10 +29,10 @@
                 <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="card-title">Leverancier Informatie</h5>
-                        <p class="mb-1"><strong>Naam leverancier:</strong> {{ $leverancier->Naam }}</p>
-                        <p class="mb-1"><strong>Contactpersoon leverancier:</strong> {{ $leverancier->ContactPersoon }}</p>
-                        <p class="mb-1"><strong>Leveranciernummer:</strong> {{ $leverancier->LeverancierNummer }}</p>
-                        <p class="mb-0"><strong>Mobiel:</strong> {{ $leverancier->Mobiel }}</p>
+                        <p class="mb-1"><strong>Naam leverancier:</strong> {{ $leverancier['Naam'] ?? '' }}</p>
+                        <p class="mb-1"><strong>Contactpersoon leverancier:</strong> {{ $leverancier['ContactPersoon'] ?? '' }}</p>
+                        <p class="mb-1"><strong>Leveranciernummer:</strong> {{ $leverancier['LeverancierNummer'] ?? '' }}</p>
+                        <p class="mb-0"><strong>Mobiel:</strong> {{ $leverancier['Mobiel'] ?? '' }}</p>
                     </div>
                 </div>
             @endif
@@ -51,12 +51,12 @@
                     <tbody>
                         @foreach($leveringen as $levering)
                             <tr>
-                                <td>{{ $levering->product->Naam }}</td>
-                                <td>{{ $levering->DatumLevering->format('d-m-Y') }}</td>
-                                <td>{{ $levering->Aantal }}</td>
+                                <td>{{ $levering['ProductNaam'] }}</td>
+                                <td>{{ date('d-m-Y', strtotime($levering['DatumLevering'])) }}</td>
+                                <td>{{ $levering['Aantal'] }}</td>
                                 <td>
-                                    @if($levering->DatumEerstVolgendeLevering)
-                                        {{ $levering->DatumEerstVolgendeLevering->format('d-m-Y') }}
+                                    @if(!empty($levering['DatumEerstVolgendeLevering']))
+                                        {{ date('d-m-Y', strtotime($levering['DatumEerstVolgendeLevering'])) }}
                                     @else
                                         N/A
                                     @endif

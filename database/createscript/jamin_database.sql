@@ -269,12 +269,13 @@ DROP PROCEDURE IF EXISTS SP_GetGeleverdeProdukten//
 CREATE PROCEDURE SP_GetGeleverdeProdukten(IN p_LeverancierId INT)
 BEGIN
     SELECT 
-        ppl.Id,
+      --  ppl.Id,
         ppl.ProductId,
         p.Naam AS ProductNaam,
         p.Barcode,
         m.AantalAanwezig AS AantalInMagazijn,
         m.VerpakkingsEenheid,
+        p.IsActief,
         MAX(ppl.DatumLevering) AS LaasteLevering,
         ppl.DatumEerstVolgendeLevering
     FROM ProductPerLeverancier ppl
@@ -283,7 +284,7 @@ BEGIN
     WHERE ppl.LeverancierId = p_LeverancierId 
         AND ppl.IsActief = 1
         AND p.IsActief = 1
-    GROUP BY ppl.ProductId, p.Naam, p.Barcode, m.AantalAanwezig, m.VerpakkingsEenheid
+    GROUP BY ppl.ProductId, p.Naam, p.Barcode, m.AantalAanwezig, m.VerpakkingsEenheid, p.IsActief
     ORDER BY m.AantalAanwezig DESC;
 END //
 
@@ -301,8 +302,10 @@ CREATE PROCEDURE SP_LeverancierHeeftProducten(IN p_LeverancierId INT)
 BEGIN
     SELECT COUNT(DISTINCT ppl.ProductId) AS ProductCount
     FROM ProductPerLeverancier ppl
+    INNER JOIN Product p ON ppl.ProductId = p.Id
     WHERE ppl.LeverancierId = p_LeverancierId 
-        AND ppl.IsActief = 1;
+        AND ppl.IsActief = 1
+        AND p.IsActief = 1;
 END //
 
 DELIMITER ;

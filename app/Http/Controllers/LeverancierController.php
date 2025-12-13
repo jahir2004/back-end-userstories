@@ -2,64 +2,46 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Leverancier;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LeverancierController extends Controller
 {
-    protected $leverancier;
-
-    public function __construct()
-    {
-        $this->leverancier = new Leverancier();
-    }
-
-    /**
-     * USER STORY 1 - Scenario_01 & Scenario_02
-     * Show overview of all leveranciers with product count
-     * Sorted by product count DESC
-     */
+    // Alias voor route: leverancier.index
     public function index()
     {
-        $leveranciers = $this->leverancier->getOverzicht();
-
-        return view('leverancier.overzicht', [
-            'leveranciers' => $leveranciers
-        ]);
+        return $this->overzicht();
     }
 
-    /**
-     * USER STORY 1 - Scenario_01 & Scenario_02
-     * Show delivered products for specific leverancier
-     */
-    public function showProducts($leverancierId)
+    // Overzicht van alle leveranciers
+    public function overzicht()
     {
-        // Get leverancier details
-        $leverancier = $this->leverancier->getById($leverancierId);
+        $leveranciers = collect(DB::select('CALL SP_GetLeveranciersOverzicht()'));
+        return view('leverancier.overzicht', compact('leveranciers'));
+    }
 
-        if (!$leverancier) {
-            abort(404, 'Leverancier niet gevonden');
-        }
+    // Alias voor route: leverancier.products
+    public function showProducts(int $leverancierId)
+    {
+        return $this->products($leverancierId);
+    }
 
-        // Check if leverancier has delivered products
-        $heeftProducten = $this->leverancier->hasProducts($leverancierId);
+    // Geleverde producten voor één leverancier
+    public function products(int $leverancierId)
+    {
+        $leverancier = DB::selectOne(
+            'SELECT Id, Naam, ContactPersoon, LeverancierNummer, Mobiel FROM Leverancier WHERE Id = ?',
+            [$leverancierId]
+        );
+        if (!$leverancier) abort(404, 'Leverancier niet gevonden');
 
-        if (!$heeftProducten) {
-            // Scenario_02: No products delivered
-            // Return view with message and redirect after 3 seconds
-            return view('leverancier.geen-producten', [
-                'leverancier' => $leverancier,
-                'heeftProducten' => false
-            ]);
-        }
-
-        // Scenario_01: Products delivered
-        $producten = $this->leverancier->getGeleverdeProdukten($leverancierId);
+        $heeftProducten = (bool) DB::selectOne('CALL SP_LeverancierHeeftProducten(?)', [$leverancierId])->ProductCount;
+        $producten = collect(DB::select('CALL SP_GetGeleverdeProdukten(?)', [$leverancierId]));
 
         return view('leverancier.geleverde-producten', [
-            'leverancier' => $leverancier,
+            'leverancier' => (array) $leverancier,
             'producten' => $producten,
-            'heeftProducten' => true
+            'heeftProducten' => $heeftProducten,
+            'leverancierId' => $leverancierId,
         ]);
     }
 }

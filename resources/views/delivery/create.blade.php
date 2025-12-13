@@ -37,6 +37,7 @@
             </div>
 
             <div id="error-message" class="alert alert-danger d-none mb-3"></div>
+            <div id="success-message" class="alert alert-success d-none mb-3"></div>
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-success">Sla op</button>
@@ -58,18 +59,37 @@
             datum_eerstvolgende: formData.get('datum_eerstvolgende')
         };
 
+        console.log('Sending data:', data);
+
         fetch("{{ route('delivery.store') }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
             },
             body: JSON.stringify(data)
         })
-        .then(response => response.json())
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.message || 'Server error');
+                });
+            }
+            return response.json();
+        })
         .then(result => {
+            console.log('Result:', result);
             if (result.success) {
-                window.location.href = result.redirectUrl;
+                const success = document.getElementById('success-message');
+                success.textContent = 'Levering opgeslagen! Je wordt doorgestuurd...';
+                success.classList.remove('d-none');
+                setTimeout(() => {
+                    window.location.href = result.redirectUrl;
+                }, 1000);
             } else {
                 const err = document.getElementById('error-message');
                 if (result.type === 'inactive') {
@@ -87,7 +107,7 @@
         .catch(error => {
             console.error('Error:', error);
             const err = document.getElementById('error-message');
-            err.textContent = 'Er is een fout opgetreden';
+            err.textContent = 'Er is een fout opgetreden: ' + error.message;
             err.classList.remove('d-none');
         });
     });

@@ -14,37 +14,44 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/Allergeen',[App\Http\Controllers\AllergeenController::class, 'index'])->name('Allergeen.index');
-
-Route::get('/Allergeen/create',[App\Http\Controllers\AllergeenController::class, 'create'])->name('Allergeen.create');
-
-Route::post('/Allergeen',[App\Http\Controllers\AllergeenController::class, 'store'])->name('Allergeen.store');
-
-Route::delete('/Allergeen/{id}', [AllergeenController::class, 'destroy'])->name('Allergeen.destroy');
-
-Route::get('/Allergeen/edit/{id}', [AllergeenController::class, 'edit'])->name('Allergeen.edit');
-Route::put('/Allergeen/update/{id}', [AllergeenController::class, 'update'])->name('Allergeen.update');
+Route::prefix('allergeen')->name('Allergeen.')->group(function () {
+    Route::get('/', [AllergeenController::class, 'index'])->name('index');
+    Route::get('/create', [AllergeenController::class, 'create'])->name('create');
+    Route::post('/', [AllergeenController::class, 'store'])->name('store');
+    Route::get('/edit/{id}', [AllergeenController::class, 'edit'])->whereNumber('id')->name('edit');
+    Route::put('/update/{id}', [AllergeenController::class, 'update'])->whereNumber('id')->name('update');
+    Route::delete('/{id}', [AllergeenController::class, 'destroy'])->whereNumber('id')->name('destroy');
+});
 
 Route::prefix('magazijn')->name('magazijn.')->group(function () {
     // Overzicht magazijn
     Route::get('/', [MagazijnController::class, 'index'])->name('index');
     
     // User Story 1: Leveringsinformatie
-    Route::get('/leveringinfo/{productId}', [MagazijnController::class, 'leveringinfo'])->name('leveringinfo');
+    Route::get('/leveringinfo/{productId}', [MagazijnController::class, 'leveringinfo'])
+        ->whereNumber('productId')
+        ->name('leveringinfo');
     
     // User Story 2: Allergenen per product
-    Route::get('/allergenen/{productId}', [ProductAllergeenController::class, 'show'])->name('allergenen');
+    Route::get('/allergenen/{productId}', [ProductAllergeenController::class, 'show'])
+        ->whereNumber('productId')
+        ->name('allergenen');
 });
 
 // USER STORY 1: Overzicht Leveranciers
 Route::prefix('leverancier')->name('leverancier.')->group(function () {
     Route::get('/', [LeverancierController::class, 'index'])->name('index');
-    Route::get('/{leverancierId}/producten', [LeverancierController::class, 'showProducts'])->name('products');
+    Route::get('/{leverancierId}/producten', [LeverancierController::class, 'showProducts'])
+        ->whereNumber('leverancierId')
+        ->name('products');
 });
 
 // USER STORY 2: Toevoegen Zendingen
 Route::prefix('delivery')->name('delivery.')->group(function () {
-    Route::get('/create/{leverancierId}/{productId}', [ProductDeliveryController::class, 'create'])->name('create');
+    Route::get('/create/{leverancierId}/{productId}', [ProductDeliveryController::class, 'create'])
+        ->whereNumber('leverancierId')
+        ->whereNumber('productId')
+        ->name('create');
     Route::post('/store', [ProductDeliveryController::class, 'store'])->name('store');
 });
 
@@ -59,6 +66,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/password', Password::class)->name('settings.password');
     Route::get('settings/appearance', Appearance::class)->name('settings.appearance');
     
+});
+
+// Helpful fallback to catch unknown routes (optional, for debugging)
+Route::fallback(function () {
+    abort(404, 'Route not found');
 });
 
 require __DIR__.'/auth.php';

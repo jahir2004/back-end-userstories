@@ -6,6 +6,7 @@ use App\Models\ProductDelivery;
 use App\Models\Leverancier;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductDeliveryController extends Controller
 {
@@ -45,53 +46,67 @@ class ProductDeliveryController extends Controller
      * USER STORY 2 - Scenario_01 & Scenario_02
      * Store new delivery in database
      */
+    
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'leverancier_id' => 'required|integer',
-            'product_id' => 'required|integer',
-            'aantal' => 'required|integer|min:1',
-            'datum_eerstvolgende' => 'required|date'
-        ]);
-
-        $leverancierId = $validated['leverancier_id'];
-        $productId = $validated['product_id'];
-        $aantal = $validated['aantal'];
-        $datumEerstVolgende = $validated['datum_eerstvolgende'];
+        $leverancierId = (int) $request->input('leverancier_id');
+        $productId     = (int) $request->input('product_id');
+        $aantal        = (int) $request->input('aantal');
+        $datumVolgende = $request->input('datum_eerstvolgende');
 
         try {
-            // Validate product is active (Scenario_02 check)
-            $product = $this->product->getById($productId);
-            
-            if (!$product || $product['IsActief'] == 0) {
-                // Product is inactive - Scenario_02
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Het product ' . $product['Naam'] . ' wordt niet meer geproduceerd',
-                    'type' => 'inactive'
-                ], 400);
-            }
+            DB::select('CALL SP_AddProductDelivery(?, ?, ?, ?)', [
+                $leverancierId, $productId, $aantal, $datumVolgende
+            ]);
 
-            // Add delivery - Scenario_01
-            $result = $this->delivery->addDelivery($leverancierId, $productId, $aantal, $datumEerstVolgende);
-
-            if ($result['success']) {
+            // Check if request expects JSON (AJAX)
+            if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Zending succesvol toegevoegd',
                     'redirectUrl' => route('leverancier.products', $leverancierId)
                 ]);
-            } else {
+            }
+
+            return redirect()
+                ->route('leverancier.products', $leverancierId)
+                ->with('success', 'Levering opgeslagen.');
+        } catch (\Throwable $e) {
+            if (str_contains($e->getMessage(), 'Het product wordt niet meer geproduceerd')) {
+                $product = DB::selectOne('SELECT Naam FROM Product WHERE Id = ?', [$productId]);
+                $leverancier = DB::selectOne('SELECT Naam FROM Leverancier WHERE Id = ?', [$leverancierId]);
+
+                $friendly = sprintf(
+                    'Het product %s van de leverancier %s wordt niet meer geproduceerd',
+                    $product?->Naam ?? 'Onbekend product',
+                    $leverancier?->Naam ?? 'Onbekende leverancier'
+                );
+
+                // Check if request expects JSON (AJAX)
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'type' => 'inactive',
+                        'message' => $friendly,
+                        'redirectUrl' => route('leverancier.products', $leverancierId)
+                    ], 400);
+                }
+
+                return response()->view('delivery.error', [
+                    'message' => $friendly,
+                    'redirectUrl' => route('leverancier.products', $leverancierId),
+                    'redirectDelayMs' => 4000,
+                ], 500);
+            }
+
+            // Check if request expects JSON (AJAX)
+            if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => $result['message']
+                    'message' => $e->getMessage()
                 ], 400);
             }
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Fout bij het opslaan van de zending: ' . $e->getMessage()
-            ], 500);
+
+            return back()->withErrors(['delivery' => $e->getMessage()]);
         }
     }
 }
